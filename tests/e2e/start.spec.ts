@@ -21,7 +21,9 @@ test("быстрая запись, проверка телефона и отме
   await expect(page.getByRole("dialog")).toContainText("айболит 24");
   await page.getByLabel("телефон для клиники").fill("123");
   await page.getByText("отправить запрос", { exact: true }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  const warning = page.getByRole("dialog").getByRole("alert");
+  await expect(warning).toBeVisible();
+  await expect(warning).toContainText("Введите 11 цифр");
   await page.getByLabel("телефон для клиники").fill("+7 900 000 00 00");
   await page.getByText("отправить запрос", { exact: true }).click();
   await page.getByText("отменить запрос").click();

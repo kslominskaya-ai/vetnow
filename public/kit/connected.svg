@@ -1,0 +1,17 @@
+<svg width="269" height="88" viewBox="0 0 269 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+<foreignObject x="-4" y="-10" width="277" height="98"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(12px);clip-path:url(#bgblur_0_1168_2660_clip_path);height:100%;width:100%"></div></foreignObject><g filter="url(#filter0_d_1168_2660)" data-figma-bg-blur-radius="24">
+<path d="M44 14H175C183.6 14 191 18.5 195.2 25.4C197.8 29.7 202.2 29.7 204.8 25.4C209 18.5 216.4 14 225 14C238.255 14 249 24.745 249 38C249 51.255 238.255 62 225 62C216.4 62 209 57.5 204.8 50.6C202.2 46.3 197.8 46.3 195.2 50.6C191 57.5 183.6 62 175 62H44C30.745 62 20 51.255 20 38C20 24.745 30.745 14 44 14Z" fill="#40434C"/>
+</g>
+<defs>
+<filter id="filter0_d_1168_2660" x="-4" y="-10" width="277" height="98" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="6"/>
+<feGaussianBlur stdDeviation="10"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1168_2660"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1168_2660" result="shape"/>
+</filter>
+<clipPath id="bgblur_0_1168_2660_clip_path" transform="translate(4 10)"><path d="M44 14H175C183.6 14 191 18.5 195.2 25.4C197.8 29.7 202.2 29.7 204.8 25.4C209 18.5 216.4 14 225 14C238.255 14 249 24.745 249 38C249 51.255 238.255 62 225 62C216.4 62 209 57.5 204.8 50.6C202.2 46.3 197.8 46.3 195.2 50.6C191 57.5 183.6 62 175 62H44C30.745 62 20 51.255 20 38C20 24.745 30.745 14 44 14Z"/>
+</clipPath></defs>
+</svg>

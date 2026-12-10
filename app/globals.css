@@ -1,5 +1,67 @@
 @import "tailwindcss";
-@theme {
+@font-face {font-family:Vetnow;src:local("Cygre Book"),local("Cygre-Book");font-weight:400}
+@font-face {font-family:Vetnow;src:local("Cygre Medium"),local("Cygre-Medium");font-weight:500}
+@font-face {font-family:Vetnow;src:local("Cygre SemiBold"),local("Cygre-SemiBold");font-weight:600}
+@font-face {font-family:Vetnow;src:local("Cygre Bold"),local("Cygre-Bold");font-weight:700}
+@theme static {
+  --font-sans: Vetnow,Cygre,Arial,sans-serif;
+  --color-canvas:#f0f2f5;
+  --color-surface:#fff;
+  --color-on-primary:#fff;
+  --color-ink:#1e212a;
+  --color-primary:#40434c;
+  --color-primary-hover:#1e212a;
+  --color-secondary:#72747a;
+  --color-line:#e1e5eb;
+  --color-silver:#bfc7d2;
+  --color-booking:#dfe8cb;
+  --color-urgent:#e7def0;
+  --color-accent:#634b82;
+  --color-glass:#ffffff80;
+  --color-black:#000;
+  --spacing:4px;
+  --radius-card:10px;
+  --radius-sheet:32px;
+  --radius-control:36px;
+  --shadow-card:0 6px 20px #0000000f;
+  --shadow-tab:0 4px 12px #0000000f;
+  --shadow-active:0 6px 16px #0000002e;
+  --text-display:32px;
+  --text-display--line-height:40px;
+  --text-title:24px;
+  --text-title--line-height:32px;
+  --text-heading:20px;
+  --text-heading--line-height:28px;
+  --text-lead:18px;
+  --text-lead--line-height:26px;
+  --text-body:16px;
+  --text-body--line-height:24px;
+  --text-caption:14px;
+  --text-caption--line-height:20px;
+  --text-note:12px;
+  --text-note--line-height:16px;
+  --text-status:17px;
+  --text-status--line-height:22px;
+  --spacing-hero:342px;
+  --spacing-action:152px;
+  --spacing-visit:108px;
+  --spacing-tabs:350px;
+  --spacing-chip:305px;
+  --spacing-phone:390px;
+  --spacing-reading:620px;
+  --spacing-wide:960px;
+  --spacing-island:124px;
+}
+:root {--scrim:linear-gradient(#13131b14,#13131b3b 22%,#13131b00 39%,#13131b00 63%,#13131b82 79%,#13131b8c)}
+@layer base {
+  body {@apply bg-canvas text-ink text-body font-sans}
+  button:not(:disabled),a {cursor:pointer}
+  :focus-visible {outline:solid var(--color-accent);outline-offset:var(--spacing)}
+  button,a {touch-action:manipulation}
+}
+
+/* Изолированная версия КТ-1 */
+.legacy {
   --color-primary:#0f766e;
   --color-primary-hover:#115e59;
   --color-tint:#e6f4f2;
@@ -17,8 +79,8 @@
   --text-body:16px;
   --text-caption:13px;
   --text-title:20px;
-}
-body {font:15px/1.2 Inter,Arial,sans-serif;background:var(--color-muted);color:var(--color-ink)}
+
+& {font:15px/1.2 Inter,Arial,sans-serif;background:var(--color-muted);color:var(--color-ink)}
 button {cursor:pointer;touch-action:manipulation}
 button:active {opacity:.78}
 .phone {position:relative;display:flex;flex-direction:column;max-width:390px;min-height:844px;margin:auto;background:white;border:1.5px solid #d4d4d8;border-radius:28px;overflow:hidden;padding:2px}
@@ -82,3 +144,4 @@ input[type=tel],textarea {display:block;width:100%;border:1px solid var(--color-
 [role=status] {position:absolute;bottom:60px;left:20px;right:20px;background:var(--color-ink);color:white;padding:14px;border-radius:14px;text-align:center;pointer-events:none}
 aside {max-width:390px;margin:12px auto;padding:0 20px 12px;color:var(--color-copy);text-align:center;font-size:13px}
 @media(max-width:389px){.stack{padding-inline:12px}.stats{column-gap:10px}.phone .actions button{font-size:14px}.big>span{padding-inline:10px}}
+}

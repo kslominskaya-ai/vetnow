@@ -29,14 +29,14 @@ function PetOverview({ empty, barsik, address, open }: {
       </div>
     </div>
     <Status />
-    {empty ? <a href="/" className="relative mt-3 ml-2 flex h-16 w-61 justify-between items-center px-5 text-surface">
-      <img alt="" src="/kit/glass.svg" className="absolute top-1/2 left-1/2 max-w-none -translate-1/2" />
-      <img alt="" src="/kit/connected.svg" className="absolute top-1/2 left-1/2 max-w-none -translate-1/2" />
-      <span className="relative">добавить питомца</span><span className="relative"><Icon name="add" /></span>
-    </a> : <nav aria-label="Питомцы" className="relative mt-3 ml-2 flex h-16 w-chip items-center justify-between px-2 text-caption">
-      <img alt="" src="/kit/chips.svg" className="absolute top-1/2 left-1/2 max-w-none -translate-1/2" />
+    {empty ? <div className="relative mt-3 ml-2 h-16 w-61">
+      <img alt="" src="/kit/glass.svg" className="absolute top-1/2 left-1/2 max-w-none -translate-1/2 pointer-events-none" />
+      <img alt="" src="/kit/connected.svg" className="absolute top-1/2 left-1/2 max-w-none -translate-1/2 pointer-events-none" />
+      <a href="/" className="relative flex h-16 w-61 justify-between items-center px-6 text-surface"><span className="relative">добавить питомца</span><span className="relative"><Icon name="add" /></span>
+    </a></div> : <nav aria-label="Питомцы" className="relative mt-3 ml-2 flex h-16 w-chip items-center justify-between px-2 text-caption">
+      <img alt="" src="/kit/chips.svg" className="absolute top-1/2 left-1/2 max-w-none -translate-1/2 pointer-events-none" />
       {["Барсик","Буся"].map((name,i) => <a key={name} href={i ? "/" : "/?pet=barsik"} aria-current={barsik === !i ? "page" : undefined}
-        className="relative flex h-12 items-center gap-2 rounded-control bg-surface pr-4 pl-1.5 aria-current:bg-primary aria-current:text-surface">
+        className="relative flex h-12 items-center gap-2 rounded-control bg-surface pr-4 pl-1.5 aria-[current=page]:bg-primary aria-[current=page]:text-surface">
         <img alt="" className="size-8" src={i ? "/kit/cat.png" : "/kit/barsik.png"} />{name}
       </a>)}
       <button className="relative grid size-12 place-items-center rounded-control bg-surface" aria-label="Добавить питомца" onClick={() => open("В демоверсии доступны Буся и Барсик")}><Icon name="plus" /></button>
@@ -80,7 +80,7 @@ export default function Home({ empty, barsik }: {empty:boolean;barsik:boolean}) 
       <nav aria-label="Разделы" className="mx-auto mt-3 flex w-full max-w-tabs justify-between rounded-control bg-glass p-2 shadow-card">
         {["Главная","Записи","Питомцы","Профиль"].map((t,i) => <button key={t} aria-label={t} aria-current={i===0?"page":undefined}
           onClick={() => i ? open(i===1 ? "Записей пока нет" : "Этот раздел пока недоступен") : window.scrollTo(0,0)}
-          className="grid size-18 place-items-center rounded-control bg-surface shadow-tab aria-current:bg-primary aria-current:shadow-active">
+          className="grid size-18 place-items-center rounded-control bg-surface shadow-tab aria-[current=page]:bg-primary aria-[current=page]:shadow-active">
           <Icon name={["home","dates","pets","profile"][i]} />
         </button>)}
       </nav>

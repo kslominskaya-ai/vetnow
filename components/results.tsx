@@ -6,10 +6,12 @@ import { Button } from "./ui/button";
 import { Action, Loading, Message, Page } from "./kit";
 
 export default function Results({ state, pet, service }: {state?:string; pet?:string; service?:string}) {
+  const [ready,setReady] = useState(false);
   const [all,expand] = useState(false);
   const [notice,show] = useState(false);
   const [description,read] = useState("");
   useEffect(()=>{
+    setReady(true);
     if (new URLSearchParams(location.search).has("draft")) read(sessionStorage.getItem("vetnow-description") || "");
   },[]);
   const name = pet === "barsik" ? "Барсика" : pet === "guest" ? "питомца" : "Буси";
@@ -46,7 +48,7 @@ export default function Results({ state, pet, service }: {state?:string; pet?:st
         <footer className="mt-auto grid gap-3">
           {notice && <p role="status" className="rounded-card bg-urgent p-3">Это учебный пример. Звонок не совершается.</p>}
           <Button className="min-h-14 shadow-card" onClick={()=>show(!notice)}>Позвонить в {first.name[0].toUpperCase()+first.name.slice(1)}</Button>
-          {rest.length>0 && <Button aria-expanded={all} className="min-h-14 bg-glass text-ink shadow-card hover:bg-surface" onClick={()=>expand(!all)}>
+          {rest.length>0 && <Button disabled={!ready} aria-expanded={all} className="min-h-14 bg-glass text-ink shadow-card hover:bg-surface" onClick={()=>expand(!all)}>
             {all ? "Свернуть список" : "Показать все "+matches.length+" клиники"}
           </Button>}
           <Action secondary href="/">На главную</Action>

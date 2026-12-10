@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Page } from "./kit";
 
 const options = ["Первичный осмотр", "УЗИ", "Рентген", "Хирург"];
 
 export default function Sos({ pet, state }: {pet?:string; state?:string}) {
+  const [ready,setReady] = useState(false);
+  useEffect(()=>setReady(true),[]);
   const [patient,setPatient] = useState(pet || "busya");
   const [description,setDescription] = useState(state === "error" || state === "filled" ? "Упал со шкафа, хромает на лапу." : "");
   const [service,setService] = useState("");
@@ -25,7 +27,7 @@ export default function Sos({ pet, state }: {pet?:string; state?:string}) {
     window.location.assign("/clinics?" + params);
   }
   return <Page title="срочная помощь" back={back}>
-    <form className="flex flex-1 flex-col gap-5" onSubmit={e=>{e.preventDefault();search();}}>
+    <form action="/clinics" className="flex flex-1 flex-col gap-5" onSubmit={e=>{e.preventDefault();search();}}>
       <label className="flex items-center justify-between gap-2 text-caption">Питомец
         <select value={patient} onChange={e=>setPatient(e.target.value)} className="rounded-control bg-surface px-4 py-3 shadow-tab">
           <option value="busya">Буся, кошка</option>
@@ -60,7 +62,7 @@ export default function Sos({ pet, state }: {pet?:string; state?:string}) {
           <h2 className="text-lead font-semibold">Не удалось начать поиск</h2>
           <p>Описание сохранено в форме. Проверьте соединение и повторите поиск.</p>
         </div>}
-        <Button type="submit" className="min-h-14 shadow-card">
+        <Button disabled={!ready} type="submit" className="min-h-14 shadow-card">
           {failed ? "Повторить поиск" : description.trim() ? "Найти клиники" : "Найти клиники без описания"}
         </Button>
         <p className="text-center text-note text-secondary">Учебная версия. Описание остается в этой вкладке.</p>

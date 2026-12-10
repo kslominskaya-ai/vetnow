@@ -1,11 +1,35 @@
 import { test, expect } from "@playwright/test";
-test("стартовый экран и запрос к серверу доступны без ключей", async ({
-  page,
-}) => {
+
+test("от списка до подтверждения", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Vetnow" }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Проверить серверный маршрут" }).click();
-  await expect(page.locator("body")).toContainText('"ok":true');
+  const cards = page.getByRole("article");
+  await expect(cards).toHaveCount(3);
+  await expect(cards).toContainText(["зоовет", "айболит 24", "вет плюс"]);
+  await cards.first().getByText("клиника «зоовет»").click();
+  await expect(page.getByText("иванова анна, хирург")).toBeVisible();
+  await page.getByText("отправить срочный запрос", { exact: true }).click();
+  await page.getByRole("button", { name: "отправить запрос" }).click();
+  await expect(page.getByText("ждем ответа клиники")).toBeVisible();
+  await expect(page.getByText("«зоовет» ждет вас")).toBeVisible({ timeout: 15000 });
+});
+
+test("быстрая запись, проверка телефона и отмена", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.getByText("записаться").nth(1).click();
+  await expect(page.getByRole("dialog")).toContainText("айболит 24");
+  await page.getByLabel("телефон для клиники").fill("123");
+  await page.getByText("отправить запрос", { exact: true }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByLabel("телефон для клиники").fill("+7 900 000 00 00");
+  await page.getByText("отправить запрос", { exact: true }).click();
+  await page.getByText("отменить запрос").click();
+  await expect(page.getByRole("article")).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("серверный маршрут доступен без ключей", async ({ request }) => {
+  const response = await request.get("/api/health");
+  expect(await response.json()).toMatchObject({ ok: true });
 });

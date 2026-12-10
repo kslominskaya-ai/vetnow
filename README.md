@@ -1,19 +1,48 @@
-# Стартовый проект · Техническая грамотность
+# Vetnow. КТ-2 «Фронтенд»
 
-Это содержимое GitHub template для индивидуального проекта по силлабусу. Работает без базы и ключей. Здесь намеренно нет готовой фичи, авторизации и LLM: их вы создаёте на занятиях.
+Учебный сценарий для владельца питомца. Откройте главную, нажмите SOS и найдите клинику с коротким ожиданием. Описание можно пропустить. Если выбрать услугу, список отфильтруется. Данные тестовые, реальные звонки и отправка информации отключены.
 
-## Первые пять минут
-Node 24 LTS и git. Нажмите Use this template → создайте свой репозиторий. Склонируйте его, перейдите в папку:
+## Запуск
 
-```text
+Нужны Git и Node.js 24 LTS. На macOS проверено с Node 24.22.3. Файлы с ключами и база не требуются.
+
+```sh
+git clone https://github.com/kslominskaya-ai/vetnow.git
+cd vetnow
 npm ci
 npm run dev
 ```
 
-Откройте адрес из терминала (обычно http://localhost:3000). PowerShell: при блокировке npm.ps1 используйте npm.cmd. Для Git откройте второй терминал. Измените заголовок в app/page.tsx и цвет --color-primary в app/globals.css руками.
+Перейдите по адресу [http://localhost:3000](http://localhost:3000). Если порт занят, используйте порт из терминала. Для точного совпадения со снимками нужен локальный Cygre. Подробности и ссылка на Figma есть в [DESIGN.md](DESIGN.md).
 
-## Проверки
-```text
+## Состояния экранов
+
+Адреса открываются после запуска проекта. Каждый параметр state фиксирует пример для проверки. Справа ссылки на снимки в пикселях.
+
+| Экран | Состояние | Адрес | 375 | 768 | 1440 |
+|---|---|---|---|---|---|
+| Главная | Успех | [`/`](http://localhost:3000/) | [375](docs/screens/home-success-375.png) | [768](docs/screens/home-success-768.png) | [1440](docs/screens/home-success-1440.png) |
+| Главная | Нет питомца | [`/?state=empty`](http://localhost:3000/?state=empty) | [375](docs/screens/home-empty-375.png) | [768](docs/screens/home-empty-768.png) | [1440](docs/screens/home-empty-1440.png) |
+| Главная | Ошибка | [`/?state=error`](http://localhost:3000/?state=error) | [375](docs/screens/home-error-375.png) | [768](docs/screens/home-error-768.png) | [1440](docs/screens/home-error-1440.png) |
+| Главная | Загрузка | [`/?state=loading`](http://localhost:3000/?state=loading) | [375](docs/screens/home-loading-375.png) | [768](docs/screens/home-loading-768.png) | [1440](docs/screens/home-loading-1440.png) |
+| Срочная помощь | До ввода | [`/sos`](http://localhost:3000/sos) | [375](docs/screens/sos-initial-375.png) | [768](docs/screens/sos-initial-768.png) | [1440](docs/screens/sos-initial-1440.png) |
+| Срочная помощь | С описанием | [`/sos?state=filled&pet=barsik`](http://localhost:3000/sos?state=filled&pet=barsik) | [375](docs/screens/sos-filled-375.png) | [768](docs/screens/sos-filled-768.png) | [1440](docs/screens/sos-filled-1440.png) |
+| Срочная помощь | Ошибка отправки | [`/sos?state=error&pet=barsik`](http://localhost:3000/sos?state=error&pet=barsik) | [375](docs/screens/sos-error-375.png) | [768](docs/screens/sos-error-768.png) | [1440](docs/screens/sos-error-1440.png) |
+| Срочная помощь | Успешная отправка → клиники | [`/clinics?state=success`](http://localhost:3000/clinics?state=success) | [375](docs/screens/sos-success-375.png) | [768](docs/screens/sos-success-768.png) | [1440](docs/screens/sos-success-1440.png) |
+| Клиники | Успех | [`/clinics`](http://localhost:3000/clinics) | [375](docs/screens/clinics-success-375.png) | [768](docs/screens/clinics-success-768.png) | [1440](docs/screens/clinics-success-1440.png) |
+| Клиники | Загрузка | [`/clinics?state=loading`](http://localhost:3000/clinics?state=loading) | [375](docs/screens/clinics-loading-375.png) | [768](docs/screens/clinics-loading-768.png) | [1440](docs/screens/clinics-loading-1440.png) |
+| Клиники | Нет свободных клиник | [`/clinics?state=empty`](http://localhost:3000/clinics?state=empty) | [375](docs/screens/clinics-empty-375.png) | [768](docs/screens/clinics-empty-768.png) | [1440](docs/screens/clinics-empty-1440.png) |
+| Клиники | Ошибка | [`/clinics?state=error`](http://localhost:3000/clinics?state=error) | [375](docs/screens/clinics-error-375.png) | [768](docs/screens/clinics-error-768.png) | [1440](docs/screens/clinics-error-1440.png) |
+
+Форма SOS работает с локальными полями. У нее нет отдельной загрузки данных, а пустая форма соответствует состоянию до ввода. Успех отправки ведет на экран подбора. Если ввести описание, оно останется в текущей вкладке и появится над результатом. Прямая ссылка показывает пример без описания. В состоянии ошибки формы можно повторить поиск. При отсутствии клиник можно изменить условия.
+
+Состояние A0 позволяет открыть SOS без карточки. Добавление питомца показывает демонстрационный пример с Бусей. Плановая запись, сохранение профиля, геолокация и настоящая связь с клиникой в эту работу не входят. Прототип КТ-1 остался по адресу [/kt1](http://localhost:3000/kt1).
+
+## Проверки и снимки
+
+Остановите сервер разработки сочетанием Ctrl+C. Playwright запускает отдельный сервер на порту 3100. Для первого запуска тестов нужен Chromium.
+
+```sh
 npm run typecheck
 npm test
 npm run build
@@ -21,21 +50,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-CI запускает эти же проверки на push/PR. E2E поднимает свой сервер на 3100. Smoke-тест — пример инструмента, не закрывает будущий сценарий КТ-4.
-
-## Карта
-- app/page.tsx — старт; app/api/health/route.ts — серверный маршрут для Network.
-- components/course-card.tsx — компонент с props для МЗ-2, не button.tsx.
-- components/ui/button.tsx — локальная адаптация shadcn/ui на Radix с asChild.
-- app/globals.css — токены Tailwind 4 через @theme.
-- PRODUCT.md, CLAUDE.md, DESIGN.md, DECISIONS.md — заполнить под свой продукт.
-- tests/unit и tests/e2e, .github/workflows/ci.yml — работающие примеры проверок.
-- docs и supabase/migrations — заготовки следующей работы.
-
-Не коммитить реальные .env, ключи и тестовые пароли. .env.example содержит только имена. Публикация репозитория на GitHub не заменяет деплой на Vercel. Баллы и сроки — по выданному силлабусу.
-
-[Карта пяти пар](docs/course-map.md) · [Результат проверки исходной заготовки](docs/verification.md).
-
+Локальный запуск тестов обновляет 36 файлов в [docs/screens](docs/screens). Исходные адреса и проверка ширины описаны в [kt2.spec.ts](tests/e2e/kt2.spec.ts). В GitHub Actions снимки не перезаписываются. [Журнал решений](DECISIONS.md) содержит обоснование выбора макетов.
 
 ## Мой запуск (macOS)
 

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("от списка до подтверждения", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/kt1");
   const cards = page.getByRole("article");
   await expect(cards).toHaveCount(3);
   await expect(cards).toContainText(["зоовет", "айболит 24", "вет плюс"]);
@@ -16,7 +16,7 @@ test("от списка до подтверждения", async ({ page }) => {
 
 test("быстрая запись, проверка телефона и отмена", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/");
+  await page.goto("/kt1");
   await page.getByText("записаться").nth(1).click();
   await expect(page.getByRole("dialog")).toContainText("айболит 24");
   await page.getByLabel("телефон для клиники").fill("123");

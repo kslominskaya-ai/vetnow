@@ -20,7 +20,7 @@ export const clinics: Clinic[] = [
 ];
 
 export function byWait(items: Clinic[]) {
-  return [...items].sort((a, b) => b.minutes - a.minutes);
+  return [...items].sort((a, b) => a.minutes - b.minutes);
 }
 
 export function validPhone(phone: string) {

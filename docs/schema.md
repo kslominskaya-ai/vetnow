@@ -6,7 +6,7 @@
 |---|---|---|
 | auth.users | Встроенная учетная запись Supabase Auth. Пароли в прикладных таблицах не хранятся. | id uuid, остальные поля управляются Auth |
 | public.profiles | Роль одного пользователя и привязка администратора к клинике. | id uuid PK → auth.users.id, role text (owner или admin), clinic_id integer → clinics.id только у admin |
-| public.clinics | Справочник трех клиник из макетов. | id integer PK, name text UNIQUE |
+| public.clinics | Справочник четырех клиник из макетов. | id integer PK, name text UNIQUE |
 | public.urgent_requests | Один срочный запрос владельца в одну клинику. | id uuid PK, owner_id uuid → profiles.id, clinic_id integer → clinics.id, pet_name text, species text, phone text, symptoms text, urgency text, status text, created_at и updated_at timestamptz |
 
 У владельца может быть несколько запросов. Одновременно в каждой клинике разрешен один ожидающий запрос от одного владельца. Частичный уникальный индекс защищает от двух одновременных отправок. Время обновления устанавливает триггер.

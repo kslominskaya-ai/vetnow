@@ -11,7 +11,7 @@ Vetnow: срочная запись к ветеринару через SOS. Оп
 - Tailwind CSS 4, токены в app/globals.css через @theme
 - базовые компоненты shadcn/ui в components/ui
 - тесты: Vitest (tests/unit) и Playwright (tests/e2e)
-- база Supabase подключается позже, сейчас только моковые данные
+- база Supabase подключена через миграции в supabase/migrations и локальный .env.local
 
 ## Команды
 - установка: npm ci

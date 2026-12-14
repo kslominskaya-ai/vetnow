@@ -1,72 +1,301 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { clinics as presetClinics, findClinicById } from "@/lib/clinics";
+import {
+  createUrgentRequest,
+  fetchDbClinics,
+  loadSessionInfo,
+  speciesLabels,
+  validateRequestInput,
+  type DbClinic,
+  type SessionInfo,
+  type Species,
+  type ValidationErrors,
+} from "@/lib/requests";
+import { Action, Page, UiIcon } from "./kit";
 import { Button } from "./ui/button";
-import { Page } from "./kit";
 
-const options = ["Первичный осмотр", "УЗИ", "Рентген", "Хирург"];
+export default function Sos({
+  pet,
+  state,
+  clinic,
+}: {
+  pet?: string;
+  state?: string;
+  clinic?: string;
+}) {
+  const initialClinicId = Number(clinic) > 0 ? Number(clinic) : 1;
+  const initialPetName =
+    pet === "barsik" ? "Барсик" : pet === "guest" ? "" : "Буся";
 
-export default function Sos({ pet, state }: {pet?:string; state?:string}) {
-  const [ready,setReady] = useState(false);
-  useEffect(()=>setReady(true),[]);
-  const [patient,setPatient] = useState(pet || "busya");
-  const [description,setDescription] = useState(state === "error" || state === "filled" ? "Упал со шкафа, хромает на лапу." : "");
-  const [service,setService] = useState("");
-  const [failed,retry] = useState(state === "error");
-  const [show,setShow] = useState(false);
-  const guest = patient === "guest";
-  const barsik = patient === "barsik";
-  const back = guest ? "/?state=empty" : barsik ? "/?pet=barsik" : "/";
-  function search() {
-    const params = new URLSearchParams({pet: patient, state:"success"});
-    if (service) params.set("service",service);
-    if (description.trim()) {
-      sessionStorage.setItem("vetnow-description",description.trim());
-      params.set("draft","1");
-    } else sessionStorage.removeItem("vetnow-description");
-    window.location.assign("/clinics?" + params);
+  const [session, setSession] = useState<SessionInfo | null>(null);
+  const [configured, setConfigured] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [clinicList, setClinicList] = useState<DbClinic[]>(
+    presetClinics.map((c) => ({ id: c.id, name: c.name }))
+  );
+
+  const [clinicId, setClinicId] = useState<number>(initialClinicId);
+  const [petName, setPetName] = useState<string>(initialPetName);
+  const [species, setSpecies] = useState<Species>("cat");
+  const [phone, setPhone] = useState<string>("");
+  const [symptoms, setSymptoms] = useState<string>(
+    state === "error" || state === "filled" ? "Упал со шкафа, хромает на лапу." : ""
+  );
+
+  const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
+  const [serverError, setServerError] = useState<string | null>(
+    state === "error" ? "не удалось отправить запрос. проверьте соединение и попробуйте снова." : null
+  );
+  const [callNotice, setCallNotice] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const { session: info, configured: hasDb } = await loadSessionInfo();
+      if (!active) return;
+      setSession(info);
+      setConfigured(hasDb);
+      if (hasDb && info) {
+        const { data } = await fetchDbClinics();
+        if (active && data.length > 0) setClinicList(data);
+      }
+      setCheckingAuth(false);
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const currentClinicName =
+    clinicList.find((c) => c.id === clinicId)?.name ||
+    findClinicById(clinicId)?.name ||
+    "Зоовет";
+
+  const back = pet === "guest" ? "/?state=empty" : `/clinics?pet=${pet === "barsik" ? "barsik" : "busya"}`;
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setServerError(null);
+
+    const { errors, normalizedPhone } = validateRequestInput({
+      clinic_id: clinicId,
+      pet_name: petName,
+      species,
+      phone,
+      symptoms,
+    });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0 || !normalizedPhone) return;
+
+    if (!configured || !session) {
+      setServerError("войдите в аккаунт владельца, чтобы отправить срочный запрос в клинику.");
+      return;
+    }
+
+    setSubmitting(true);
+    const { data, error } = await createUrgentRequest({
+      clinic_id: clinicId,
+      pet_name: petName,
+      species,
+      phone: normalizedPhone,
+      symptoms,
+    });
+    setSubmitting(false);
+
+    if (error || !data) {
+      setServerError(error || "не удалось отправить запрос. попробуйте снова.");
+      return;
+    }
+
+    window.location.assign("/requests");
   }
-  return <Page title="срочная помощь" back={back}>
-    <form action="/clinics" className="flex flex-1 flex-col gap-5" onSubmit={e=>{e.preventDefault();search();}}>
-      <label className="flex items-center justify-between gap-2 text-caption">Питомец
-        <select value={patient} onChange={e=>setPatient(e.target.value)} className="rounded-control bg-surface px-4 py-3 shadow-tab">
-          <option value="busya">Буся, кошка</option>
-          <option value="barsik">Барсик, кот</option>
-          <option value="guest">Без карточки</option>
-        </select>
-      </label>
-      <section className="grid gap-3 rounded-card bg-glass p-4 shadow-card">
-        <label htmlFor="symptoms" className="text-heading font-semibold">
-          {guest ? "Что случилось?" : barsik ? "Что случилось с Барсиком?" : "Что случилось с Бусей?"}
+
+  return (
+    <Page title="срочный запрос" back={back}>
+      <h2 className="text-title font-bold text-ink">запрос в {currentClinicName}</h2>
+
+      {!checkingAuth && configured && !session && !state && (
+        <section className="grid gap-3 rounded-card bg-urgent p-4 shadow-card">
+          <p className="text-body text-ink">
+            чтобы отправить срочный запрос и отслеживать ответ клиники, войдите в аккаунт владельца.
+          </p>
+          <Action href="/login">войти в аккаунт</Action>
+        </section>
+      )}
+
+      {!checkingAuth && session?.profile.role === "admin" && (
+        <section className="grid gap-3 rounded-card bg-urgent p-4 shadow-card">
+          <p className="text-body text-ink">
+            вы вошли как администратор клиники. срочные запросы отправляют владельцы питомцев, а
+            входящие заявки доступны в кабинете клиники.
+          </p>
+          <Action href="/clinic">открыть кабинет клиники</Action>
+        </section>
+      )}
+
+      <form noValidate className="flex flex-1 flex-col gap-4" onSubmit={handleSubmit}>
+        <div className="grid gap-3 rounded-card bg-glass p-4 shadow-card">
+          <label className="grid gap-1.5 text-caption text-secondary">
+            клиника
+            <select
+              value={clinicId}
+              onChange={(e) => {
+                setClinicId(Number(e.target.value));
+                setServerError(null);
+              }}
+              className="w-full rounded-control bg-surface px-4 py-3 text-body text-ink shadow-tab"
+            >
+              {clinicList.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            {fieldErrors.clinic_id && (
+              <span role="alert" className="text-note font-medium text-accent">
+                {fieldErrors.clinic_id}
+              </span>
+            )}
+          </label>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1.5 text-caption text-secondary">
+              кличка питомца
+              <input
+                type="text"
+                value={petName}
+                maxLength={40}
+                placeholder="например, Барсик"
+                onChange={(e) => {
+                  setPetName(e.target.value);
+                  setFieldErrors((prev) => ({ ...prev, pet_name: undefined }));
+                }}
+                aria-invalid={Boolean(fieldErrors.pet_name)}
+                className="w-full rounded-control bg-surface px-4 py-3 text-body text-ink placeholder:text-secondary shadow-tab"
+              />
+              {fieldErrors.pet_name && (
+                <span role="alert" className="text-note font-medium text-accent">
+                  {fieldErrors.pet_name}
+                </span>
+              )}
+            </label>
+
+            <label className="grid gap-1.5 text-caption text-secondary">
+              вид питомца
+              <select
+                value={species}
+                onChange={(e) => setSpecies(e.target.value as Species)}
+                className="w-full rounded-control bg-surface px-4 py-3 text-body text-ink shadow-tab"
+              >
+                {(Object.keys(speciesLabels) as Species[]).map((key) => (
+                  <option key={key} value={key}>
+                    {speciesLabels[key]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <label className="grid gap-1.5 text-caption text-secondary">
+          телефон для клиники
+          <input
+            type="tel"
+            inputMode="tel"
+            value={phone}
+            placeholder="+7 900 000 00 00"
+            onChange={(e) => {
+              setPhone(e.target.value);
+              setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+              setServerError(null);
+            }}
+            aria-invalid={Boolean(fieldErrors.phone)}
+            className="w-full rounded-control bg-surface px-4 py-3.5 text-body text-ink placeholder:text-secondary shadow-card"
+          />
+          {fieldErrors.phone && (
+            <span role="alert" className="text-note font-medium text-accent">
+              {fieldErrors.phone}
+            </span>
+          )}
         </label>
-        <textarea id="symptoms" value={description} onChange={e=>{setDescription(e.target.value);retry(false);}}
-          rows={4} maxLength={500} placeholder="Опишите, что произошло"
-          className="w-full resize-y rounded-card bg-surface p-4 placeholder:text-secondary" />
-        <p className="text-caption text-secondary">Необязательно. Для поиска можно оставить поле пустым.</p>
-      </section>
-      <section className="grid gap-3">
-        <h2 className="text-heading font-semibold">Знаете, какая помощь нужна?</h2>
-        <Button type="button" className="min-h-14 bg-urgent text-ink shadow-card hover:bg-surface" aria-expanded={show} onClick={()=>setShow(!show)}>
-          {service || "Указать услугу или специалиста"}
-        </Button>
-        {show && <div className="flex flex-wrap gap-2">
-          {options.map(item=><Button type="button" key={item} aria-pressed={service===item}
-            className="bg-surface text-ink hover:bg-booking aria-pressed:bg-booking"
-            onClick={()=>{setService(service===item?"":item);setShow(false);}}>{item}</Button>)}
-          <button type="button" className="p-3 underline" onClick={()=>{setService("");setShow(false);}}>Не уточнять</button>
-        </div>}
-        <p className="text-caption text-secondary">Только если уже знаете. Для первичного осмотра ничего выбирать не нужно.</p>
-      </section>
-      <div className="mt-auto grid gap-3">
-        {failed && <div role="alert" className="rounded-card bg-urgent p-4 text-accent">
-          <h2 className="text-lead font-semibold">Не удалось начать поиск</h2>
-          <p>Описание сохранено в форме. Проверьте соединение и повторите поиск.</p>
-        </div>}
-        <Button disabled={!ready} type="submit" className="min-h-14 shadow-card">
-          {failed ? "Повторить поиск" : description.trim() ? "Найти клиники" : "Найти клиники без описания"}
-        </Button>
-        <p className="text-center text-note text-secondary">Учебная версия. Описание остается в этой вкладке.</p>
-      </div>
-    </form>
-  </Page>;
+
+        <section className="grid gap-1.5">
+          <label htmlFor="symptoms" className="text-caption font-medium text-ink">
+            что случилось (необязательно)
+          </label>
+          <p className="text-note text-secondary">
+            описание сразу уйдёт врачу, чтобы на месте он быстрее помог питомцу и не тратил время на
+            расспросы
+          </p>
+          <textarea
+            id="symptoms"
+            value={symptoms}
+            onChange={(e) => {
+              setSymptoms(e.target.value);
+              setFieldErrors((prev) => ({ ...prev, symptoms: undefined }));
+              setServerError(null);
+            }}
+            rows={4}
+            maxLength={500}
+            placeholder="опишите состояние питомца"
+            className="w-full resize-y rounded-card bg-surface p-4 text-body text-ink placeholder:text-secondary shadow-card"
+          />
+          <div className="flex items-center justify-between text-note text-secondary">
+            <span>ожидаем ответ до 5 минут. если ждать нельзя, позвоните в клинику.</span>
+            <span>{symptoms.length}/500</span>
+          </div>
+          {fieldErrors.symptoms && (
+            <span role="alert" className="text-note font-medium text-accent">
+              {fieldErrors.symptoms}
+            </span>
+          )}
+        </section>
+
+        <div className="mt-auto grid gap-3 pt-2">
+          {serverError && (
+            <div role="alert" className="grid gap-2 rounded-card bg-urgent p-4 text-accent">
+              <p className="text-lead font-semibold">не удалось отправить запрос</p>
+              <p className="text-caption text-ink">{serverError}</p>
+              {serverError.includes("активный запрос") && (
+                <a href="/requests" className="text-caption font-semibold underline">
+                  перейти в раздел «записи»
+                </a>
+              )}
+            </div>
+          )}
+
+          {callNotice && (
+            <p role="status" className="rounded-card bg-surface p-3 text-caption text-ink shadow-card">
+              учебная версия: звонок в клинику «{currentClinicName}» не совершается.
+            </p>
+          )}
+
+          <Button disabled={submitting} type="submit" className="min-h-14 shadow-card">
+            {submitting
+              ? "отправляем запрос…"
+              : symptoms.trim()
+                ? "отправить срочный запрос"
+                : "отправить без описания"}
+          </Button>
+
+          <button
+            type="button"
+            onClick={() => setCallNotice(!callNotice)}
+            className="relative flex min-h-14 items-center justify-center rounded-control border border-line bg-glass px-14 text-ink shadow-card hover:bg-surface"
+          >
+            <span className="absolute left-1.5 grid size-11 place-items-center rounded-control bg-surface text-ink">
+              <UiIcon name="phone" className="size-5" />
+            </span>
+            <span className="-translate-y-[2px] text-center text-body font-semibold leading-none">
+              позвонить вместо запроса
+            </span>
+          </button>
+        </div>
+      </form>
+    </Page>
+  );
 }

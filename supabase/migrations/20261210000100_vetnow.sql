@@ -4,7 +4,7 @@ create table public.clinics (
   id integer primary key,
   name text not null unique check (length(btrim(name)) between 1 and 80)
 );
-insert into public.clinics (id,name) values (1,'Зоовет'),(2,'Айболит 24'),(3,'Вет плюс');
+insert into public.clinics (id,name) values (1,'Зоовет'),(2,'Айболит 24'),(3,'Вет Плюс'),(4,'Зоосфера');
 
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,

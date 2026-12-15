@@ -113,6 +113,8 @@ test("ключевой сценарий по acceptance criteria: вход -> к
   await page.getByRole("button", { name: "изменить данные" }).click();
   await page.getByLabel(/описание/).fill("Хромает на переднюю лапу");
   await page.getByRole("button", { name: "сохранить" }).click();
+  // Ждём, пока форма редактирования закроется после ответа Supabase UPDATE
+  await expect(page.getByRole("button", { name: "сохранить" })).toHaveCount(0, { timeout: 15000 });
   await expect(page.getByText("Хромает на переднюю лапу")).toBeVisible({ timeout: 15000 });
 
   // 6. Выход владельца и вход администратором клиники «Зоовет»

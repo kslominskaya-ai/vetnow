@@ -5,13 +5,18 @@ const adminEmail = process.env.TEST_ADMIN_EMAIL || "admin@vetnow.test";
 const testPassword = process.env.TEST_USER_PASSWORD || "";
 
 async function clearOwnerRequests(page: import("@playwright/test").Page) {
+  await expect(page.getByText("загружаем ваши срочные запросы…")).toHaveCount(0, {
+    timeout: 15000,
+  });
   while (await page.getByRole("button", { name: /отменить запрос|удалить запись/ }).count()) {
     await page
       .getByRole("button", { name: /отменить запрос|удалить запись/ })
       .first()
       .click();
     await page.getByRole("button", { name: "да, удалить" }).click();
-    await expect(page.getByRole("button", { name: "да, удалить" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "да, удалить" })).toHaveCount(0, {
+      timeout: 15000,
+    });
   }
 }
 
@@ -118,7 +123,10 @@ test("ключевой сценарий по acceptance criteria: вход -> к
   await page.getByLabel("пароль").fill(testPassword);
   await page.getByRole("button", { name: "войти", exact: true }).click();
   await expect(page).toHaveURL(/\/clinic/, { timeout: 15000 });
-  await expect(page.getByText("Хромает на переднюю лапу")).toBeVisible();
+  await expect(page.getByText("загружаем входящие запросы клиники…")).toHaveCount(0, {
+    timeout: 15000,
+  });
+  await expect(page.getByText("Хромает на переднюю лапу")).toBeVisible({ timeout: 15000 });
 
   await page.getByRole("button", { name: "подтвердить приём" }).first().click();
   await expect(page.getByText("клиника ждёт вас")).toBeVisible({ timeout: 15000 });
@@ -131,7 +139,10 @@ test("ключевой сценарий по acceptance criteria: вход -> к
   await page.getByLabel("пароль").fill(testPassword);
   await page.getByRole("button", { name: "войти", exact: true }).click();
   await expect(page).toHaveURL(/\/requests/, { timeout: 15000 });
-  await expect(page.getByText("Зоовет ждёт вас")).toBeVisible();
+  await expect(page.getByText("загружаем ваши срочные запросы…")).toHaveCount(0, {
+    timeout: 15000,
+  });
+  await expect(page.getByText("Зоовет ждёт вас")).toBeVisible({ timeout: 15000 });
 
   await page.getByRole("button", { name: "удалить запись" }).click();
   await page.getByRole("button", { name: "да, удалить" }).click();

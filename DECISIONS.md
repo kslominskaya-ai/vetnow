@@ -23,3 +23,14 @@
 ## 10 декабря 2026 года. КТ-3. Разделение прав
 
 Агент предложил привязать администратора к одной клинике и проверять доступ в базе. Выбран вариант с profiles, политиками RLS и проверкой изменяемых полей триггером. Скрытие кнопок не защищает от прямых запросов. Роль из параметра адреса или пользовательских настроек отклонена. Для демонстрации серверной ошибки используется повторный запрос в ту же клинику до ответа. Дубликат блокирует уникальный индекс.
+
+
+## 16 декабря 2026 года. КТ-4. Мониторинг в логах Vercel и откат продакшена
+
+**Что сломалось.** В учебном коммите `7f28a6d` на серверном маршруте `app/api/health/route.ts` была внесена runtime-ошибка (`Vetnow health check failed: simulated server error in app/api/health/route.ts`), из-за которой `GET https://vetnow-two.vercel.app/api/health` стал возвращать HTTP 500.
+
+**Мониторинг.** Событие поймано в Runtime Logs проекта `vetnow` на Vercel (`GET 500`, путь `/api/health`, сообщение ошибки из `app/api/health/route.ts`, деплой `dpl_5U4zfRe3vUDnSUb2hjNZwjAsLvZ4`). Скриншот сохранён в [docs/monitoring-vercel-logs.png](docs/monitoring-vercel-logs.png).
+
+**Как откатили.** В панели Vercel Deployments выполнен **Instant Rollback** на предыдущий рабочий прод-деплой `f2b3090` (`Merge pull request #1`). После отката проверено, что `https://vetnow-two.vercel.app/api/health` снова отвечает `200 {"ok":true}`. Скриншот списка деплоев с откатом сохранён в [docs/rollback-vercel.png](docs/rollback-vercel.png).
+
+**Что сделали с ошибкой и автодеплоем.** В `app/api/health/route.ts` возвращён рабочий обработчик, фикс отправлен в `main`, а в Vercel возвращён автодеплой (Undo Rollback / promote свежего деплоя), чтобы `vetnow-two.vercel.app` снова автоматически обновлялся из `main` на зелёном CI.

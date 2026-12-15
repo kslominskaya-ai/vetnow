@@ -25,7 +25,10 @@ export default function Sos({
   state?: string;
   clinic?: string;
 }) {
-  const initialClinicId = Number(clinic) > 0 ? Number(clinic) : 1;
+  const parsedClinic = Number(clinic);
+  const initialClinicId = presetClinics.some((c) => c.id === parsedClinic)
+    ? parsedClinic
+    : presetClinics[0].id;
   const initialPetName =
     pet === "barsik" ? "Барсик" : pet === "guest" ? "" : "Буся";
 
@@ -60,7 +63,10 @@ export default function Sos({
       setConfigured(hasDb);
       if (hasDb && info) {
         const { data } = await fetchDbClinics();
-        if (active && data.length > 0) setClinicList(data);
+        if (active && data.length > 0) {
+          setClinicList(data);
+          setClinicId((prev) => (data.some((c) => c.id === prev) ? prev : data[0].id));
+        }
       }
       setCheckingAuth(false);
     }
